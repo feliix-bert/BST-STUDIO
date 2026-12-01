@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISPU Tree — Binary Search Tree Implementation for ISPU Data Sorting</title>
+  <meta name="description" content="Penerapan Binary Search Tree untuk Pengurutan Data Indeks Standar Pencemar Udara (ISPU) di Indonesia — Struktur Diskrit 2 Universitas Sriwijaya">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Top Header -->
+    <header class="mobile-topbar">
+      <div class="brand-compact">
+        <img src="assets/favicon.svg" alt="ISPU Tree Logo" class="brand-logo-sm">
+        <span class="brand-title-sm">ISPU Tree</span>
+      </div>
+      <button type="button" id="btn-mobile-menu" class="btn btn-ghost btn-icon" aria-label="Buka navigasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-header">
+        <img src="assets/favicon.svg" alt="ISPU Tree" class="brand-logo">
+        <div class="brand-meta">
+          <span class="brand-name">ISPU Tree</span>
+          <span class="brand-subtitle">BST Sorting Studio</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+        <button type="button" class="nav-item active" data-page="dataset" id="nav-dataset">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Dataset</span>
+          <span class="nav-badge" id="nav-badge-dataset">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-page="visualizer" id="nav-visualizer">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="2.5"></circle>
+              <circle cx="6" cy="19" r="2.5"></circle>
+              <circle cx="18" cy="19" r="2.5"></circle>
+              <line x1="10.8" y1="7.2" x2="7.2" y2="16.8"></line>
+              <line x1="13.2" y1="7.2" x2="16.8" y2="16.8"></line>
+            </svg>
+          </span>
+          <span class="nav-label">BST Visualizer</span>
+          <span class="nav-badge" id="nav-badge-visualizer">—</span>
+        </button>
+
+        <button type="button" class="nav-item" data-page="inorder" id="nav-inorder">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="10" y1="6" x2="21" y2="6"></line>
+              <line x1="10" y1="12" x2="21" y2="12"></line>
+              <line x1="10" y1="18" x2="21" y2="18"></line>
+              <path d="M4 6h1v4"></path>
+              <path d="M4 10h2"></path>
+              <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Inorder Results</span>
+          <span class="nav-badge" id="nav-badge-inorder">—</span>
+        </button>
+
+        <div class="nav-section-label nav-section-spaced">Informasi</div>
+        <button type="button" class="nav-item" data-page="about" id="nav-about">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </span>
+          <span class="nav-label">About Project</span>
+        </button>
+      </nav>
+
+      <!-- Workflow Progress Tracker -->
+      <div class="sidebar-workflow">
+        <div class="workflow-title">Alur Proses BST</div>
+        <ol class="workflow-steps">
+          <li class="workflow-step" id="wf-step-dataset">
+            <span class="wf-dot"></span>
+            <span class="wf-text">1. Dataset Valid (&ge;15)</span>
+          </li>
+          <li class="workflow-step" id="wf-step-bst">
+            <span class="wf-dot"></span>
+            <span class="wf-text">2. Konstruksi BST</span>
+          </li>
+          <li class="workflow-step" id="wf-step-inorder">
+            <span class="wf-dot"></span>
+            <span class="wf-text">3. Inorder Traversal</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="academic-mini-title">Struktur Diskrit 2</div>
+        <div class="academic-mini-sub">Teknik Informatika &middot; UNSRI 2026</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="main-viewport">
+      <input type="file" id="dataset-file-input" accept=".csv,.xlsx" hidden>
+
+      <!-- ================================================================
+           PAGE 1: DATASET
+           ================================================================ -->
+      <section id="page-dataset" class="page-view active" aria-labelledby="heading-dataset">
+        <header class="page-header">
+          <div class="page-header-text">
+            <div class="eyebrow">Langkah 1 &middot; Manajemen Data</div>
+            <h1 id="heading-dataset" class="page-title">Dataset ISPU</h1>
+            <p class="page-desc">
+              Unggah dataset Indeks Standar Pencemar Udara (.csv atau .xlsx). Urutan baris asli dipertahankan sepenuhnya tanpa pengurutan sebelum dimasukkan ke Binary Search Tree.
+            </p>
+          </div>
+          <div class="page-header-actions" id="dataset-header-actions" hidden>
+            <button type="button" id="btn-replace-dataset" class="btn btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Ganti Dataset
+            </button>
+            <button type="button" id="btn-clear-dataset" class="btn btn-danger-outline">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+              </svg>
+              Hapus Dataset
+            </button>
+            <button type="button" id="btn-goto-visualizer" class="btn btn-primary" disabled>
+              Bentuk BST di Visualizer
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Empty State / Upload Dropzone -->
+        <div id="upload-empty-state" class="empty-upload-wrapper">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Unggah file dataset CSV atau Excel">
+            <div class="dropzone-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 12 15 15"></polyline>
+              </svg>
+            </div>
+            <h2 class="dropzone-title">Unggah File Dataset ISPU</h2>
+            <p class="dropzone-subtitle">
+              Tarik dan letakkan file <strong>.csv</strong> atau <strong>.xlsx</strong> ke area ini, atau klik untuk memilih file dari perangkat Anda.
+            </p>
+            <div class="dropzone-cta">
+              <span class="btn btn-primary">Pilih File Dataset</span>
+            </div>
+            <div class="dropzone-specs">
+              <span class="spec-item">Format: CSV (.csv) &amp; Excel (.xlsx)</span>
+              <span class="spec-sep">&middot;</span>
+              <span class="spec-item">Syarat: Minimal 15 record valid belum terurut</span>
+              <span class="spec-sep">&middot;</span>
+              <span class="spec-item">Kapasitas optimal: 15–200+ record</span>
+            </div>
+          </div>
+
+          <div class="schema-guide-bar">
+            <div class="schema-guide-col">
+              <span class="schema-tag schema-tag-req">Kolom Wajib</span>
+              <p class="schema-text"><strong>Nama Lokasi</strong>, <strong>Provinsi</strong>, dan <strong>Nilai ISPU</strong> (numerik &ge; 0). Jika nama kolom pada file berbeda, fitur <em>Mapping Kolom</em> tersedia otomatis setelah file diunggah.</p>
+            </div>
+            <div class="schema-guide-col">
+              <span class="schema-tag schema-tag-opt">Kolom Opsional</span>
+              <p class="schema-text"><strong>Kategori</strong>, <strong>Tanggal</strong>, <strong>Waktu</strong>, <strong>Parameter Pencemar</strong>, serta atribut lainnya akan tetap dipertahankan hingga hasil pengurutan dan ekspor.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loaded Dataset Workspace -->
+        <div id="dataset-workspace" class="dataset-workspace" hidden>
+          <!-- Validation & Dataset Status Strip -->
+          <div class="metrics-strip" id="validation-summary">
+            <div class="metric-cell metric-cell-wide">
+              <span class="metric-label">File Aktif</span>
+              <div class="metric-value-row">
+                <span class="metric-value metric-filename" id="stat-filename">—</span>
+                <div id="sheet-selector-wrap" class="inline-sheet-select" hidden>
+                  <label for="sheet-selector" class="sr-only">Pilih Sheet</label>
+                  <select id="sheet-selector" class="input-select input-select-sm"></select>
+                </div>
+              </div>
+              <span class="metric-sub" id="stat-order-status">Urutan asli dipertahankan</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Total Baris</span>
+              <span class="metric-value mono" id="stat-total-rows">0</span>
+              <span class="metric-sub">Baris pada file</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Data Valid</span>
+              <span class="metric-value mono text-success" id="stat-valid-rows">0</span>
+              <span class="metric-sub">Siap masuk BST</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Tidak Valid</span>
+              <span class="metric-value mono" id="stat-invalid-rows">0</span>
+              <span class="metric-sub" id="stat-invalid-sub">Baris dilewati</span>
+            </div>
+            <div class="metric-cell metric-cell-wide">
+              <span class="metric-label">Status Validasi Tugas</span>
+              <div class="metric-badge-wrap">
+                <span class="status-pill" id="stat-requirement-badge">Memeriksa...</span>
+              </div>
+              <span class="metric-sub" id="stat-requirement-note">Minimal 15 data valid diperlukan</span>
+            </div>
+          </div>
+
+          <!-- Actionable Validation Alert if < 15 valid records or mapping needed -->
+          <div id="dataset-alert-banner" class="alert-banner" hidden></div>
+
+          <!-- Column Mapping Panel -->
+          <div class="panel-box" id="column-mapping-container">
+            <div class="panel-header panel-header-interactive" id="btn-toggle-mapping" role="button" tabindex="0" aria-expanded="false">
+              <div class="panel-header-left">
+                <h2 class="panel-title">Identifikasi &amp; Mapping Kolom</h2>
+                <span class="panel-badge" id="mapping-status-badge">Terdeteksi Otomatis</span>
+              </div>
+              <span class="panel-toggle-label" id="mapping-toggle-text">Ubah Mapping</span>
+            </div>
+            <div class="panel-body" id="column-mapping-body" hidden>
+              <p class="panel-helper">
+                Sesuaikan pemetaan kolom file Anda terhadap atribut yang dibutuhkan oleh sistem BST. Perubahan mapping akan memvalidasi ulang dataset secara langsung tanpa mengubah urutan baris.
+              </p>
+              <div class="mapping-grid">
+                <div class="form-field">
+                  <label for="map-location" class="form-label">Nama Lokasi <span class="req-mark">*</span></label>
+                  <select id="map-location" class="input-select"></select>
+                </div>
+                <div class="form-field">
+                  <label for="map-province" class="form-label">Provinsi <span class="req-mark">*</span></label>
+                  <select id="map-province" class="input-select"></select>
+                </div>
+                <div class="form-field">
+                  <label for="map-ispu" class="form-label">Nilai ISPU (Numerik) <span class="req-mark">*</span></label>
+                  <select id="map-ispu" class="input-select"></select>
+                </div>
+                <div class="form-field">
+                  <label for="map-category" class="form-label">Kategori ISPU <span class="opt-mark">(Opsional)</span></label>
+                  <select id="map-category" class="input-select"></select>
+                </div>
+                <div class="form-field">
+                  <label for="map-date" class="form-label">Tanggal Pengukuran <span class="opt-mark">(Opsional)</span></label>
+                  <select id="map-date" class="input-select"></select>
+                </div>
+              </div>
+              <div class="mapping-actions">
+                <button type="button" id="btn-apply-mapping" class="btn btn-primary btn-sm">Terapkan Mapping Kolom</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Asal Data / Dataset Source Information -->
+          <div class="panel-box">
+            <div class="panel-header panel-header-interactive" id="btn-toggle-source" role="button" tabindex="0" aria-expanded="true">
+              <div class="panel-header-left">
+                <h2 class="panel-title">Informasi Asal Dataset</h2>
+                <span class="panel-badge" id="source-status-badge">Belum Diisi</span>
+              </div>
+              <span class="panel-toggle-label" id="source-toggle-text">Sembunyikan</span>
+            </div>
+            <div class="panel-body" id="source-form-body">
+              <p class="panel-helper">
+                Dokumentasikan sumber dan referensi pengambilan dataset sesuai ketentuan tugas mata kuliah. Informasi ini juga ditampilkan pada halaman <em>About Project</em>.
+              </p>
+              <form id="source-metadata-form" class="source-form-grid" novalidate>
+                <div class="form-field">
+                  <label for="source-name" class="form-label">Nama Sumber Data</label>
+                  <input type="text" id="source-name" class="input-text" placeholder="Misal: Sistem Informasi Indeks Standar Pencemar Udara / Laporan Daerah">
+                </div>
+                <div class="form-field">
+                  <label for="source-url" class="form-label">URL atau Referensi Sumber</label>
+                  <input type="text" id="source-url" class="input-text" placeholder="Misal: https://... atau referensi laporan publikasi">
+                </div>
+                <div class="form-field">
+                  <label for="source-date" class="form-label">Tanggal Pengambilan Data</label>
+                  <input type="date" id="source-date" class="input-text">
+                </div>
+                <div class="form-field form-field-full">
+                  <label for="source-notes" class="form-label">Keterangan Dataset</label>
+                  <textarea id="source-notes" class="input-textarea" rows="2" placeholder="Jelaskan cakupan stasiun/kota, waktu pencatatan, dan alasan data masih belum terurut saat diambil..."></textarea>
+                </div>
+                <div class="form-field form-field-full source-form-footer">
+                  <span class="save-hint" id="source-save-feedback">Perubahan tersimpan otomatis untuk sesi dataset ini.</span>
+                  <button type="submit" id="btn-save-source" class="btn btn-secondary btn-sm">Simpan Informasi Sumber</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Dataset Preview Table -->
+          <div class="panel-box">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h2 class="panel-title">Preview Dataset Sebelum BST</h2>
+                <span class="subtle-tag">Urutan Asli File &middot; Tanpa Pengurutan</span>
+              </div>
+              <div class="table-toolbar-right">
+                <div class="segmented-control" id="preview-filter-group" role="group" aria-label="Filter status baris">
+                  <button type="button" class="seg-btn active" data-filter="all">Semua</button>
+                  <button type="button" class="seg-btn" data-filter="valid">Valid</button>
+                  <button type="button" class="seg-btn" data-filter="invalid">Tidak Valid</button>
+                </div>
+                <div class="search-input-wrap">
+                  <input type="search" id="preview-search" class="input-text input-sm" placeholder="Cari lokasi / provinsi...">
+                </div>
+                <div class="page-size-wrap">
+                  <label for="preview-page-size" class="form-label-inline">Baris:</label>
+                  <select id="preview-page-size" class="input-select input-select-sm">
+                    <option value="15">15</option>
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="all">Semua</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-scroll-container">
+              <table class="data-table" id="dataset-preview-table">
+                <thead id="dataset-preview-thead"></thead>
+                <tbody id="dataset-preview-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar" id="preview-pagination"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 2: BST VISUALIZER
+           ================================================================ -->
+      <section id="page-visualizer" class="page-view" aria-labelledby="heading-visualizer" hidden>
+        <header class="page-header">
+          <div class="page-header-text">
+            <div class="eyebrow">Langkah 2 &middot; Struktur Pohon Biner</div>
+            <h1 id="heading-visualizer" class="page-title">BST Visualizer</h1>
+            <p class="page-desc">
+              Konstruksi Binary Search Tree berdasarkan urutan asli dataset. Nilai ISPU lebih kecil ditempatkan ke subtree kiri, lebih besar ke subtree kanan, dan nilai sama digabung dalam array <code class="inline-code">records</code>.
+            </p>
+          </div>
+          <div class="page-header-actions" id="visualizer-header-actions" hidden>
+            <button type="button" id="btn-goto-inorder" class="btn btn-primary" disabled>
+              Jalankan Inorder Traversal
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Guard when dataset is missing or < 15 valid records -->
+        <div id="visualizer-guard-state" class="guard-box">
+          <div class="guard-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="2.5"></circle>
+              <circle cx="6" cy="19" r="2.5"></circle>
+              <circle cx="18" cy="19" r="2.5"></circle>
+              <line x1="10.8" y1="7.2" x2="7.2" y2="16.8"></line>
+              <line x1="13.2" y1="7.2" x2="16.8" y2="16.8"></line>
+            </svg>
+          </div>
+          <h2 class="guard-title" id="visualizer-guard-title">Dataset Belum Tersedia</h2>
+          <p class="guard-desc" id="visualizer-guard-desc">
+            Unggah dataset minimal 15 record valid pada halaman Dataset terlebih dahulu sebelum membentuk Binary Search Tree.
+          </p>
+          <button type="button" id="btn-guard-to-dataset" class="btn btn-primary">Buka Halaman Dataset</button>
+        </div>
+
+        <!-- Active Visualizer Workspace -->
+        <div id="visualizer-workspace" class="visualizer-workspace" hidden>
+          <!-- Primary Insertion & Playback Controls -->
+          <div class="bst-toolbar">
+            <div class="bst-toolbar-group">
+              <button type="button" id="btn-build-bst" class="btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                Build BST
+              </button>
+              <button type="button" id="btn-step-bst" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                  <line x1="19" y1="5" x2="19" y2="19"></line>
+                </svg>
+                Step by Step
+              </button>
+              <button type="button" id="btn-play-bst" class="btn btn-secondary">
+                <span id="play-btn-icon" class="btn-inline-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                </span>
+                <span id="play-btn-label">Play</span>
+              </button>
+              <button type="button" id="btn-reset-bst" class="btn btn-ghost">
+                Reset
+              </button>
+            </div>
+
+            <div class="bst-toolbar-group bst-toolbar-right">
+              <div class="speed-control">
+                <label for="bst-speed-select" class="form-label-inline">Kecepatan:</label>
+                <select id="bst-speed-select" class="input-select input-select-sm">
+                  <option value="850">Lambat</option>
+                  <option value="420" selected>Normal</option>
+                  <option value="140">Cepat</option>
+                  <option value="30">Turbo (100+ data)</option>
+                </select>
+              </div>
+              <label class="checkbox-inline" title="Arahkan tampilan kanvas secara otomatis ke node yang sedang diproses">
+                <input type="checkbox" id="chk-autofollow" checked>
+                <span>Auto-focus</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Insertion Process Live Status Strip -->
+          <div class="trace-strip" id="insertion-status-bar">
+            <div class="trace-cell">
+              <span class="trace-label">Data Diproses</span>
+              <span class="trace-val" id="trace-current-record">Belum dimulai (0 / 0 record)</span>
+            </div>
+            <div class="trace-cell trace-cell-key">
+              <span class="trace-label">Nilai Dimasukkan</span>
+              <span class="trace-val mono" id="trace-inserting-val">—</span>
+            </div>
+            <div class="trace-cell">
+              <span class="trace-label">Perbandingan &amp; Arah</span>
+              <span class="trace-val" id="trace-comparison">Tekan Build BST, Step by Step, atau Play</span>
+            </div>
+            <div class="trace-cell">
+              <span class="trace-label">Posisi Akhir / Status</span>
+              <span class="trace-val" id="trace-final-pos">—</span>
+            </div>
+          </div>
+
+          <!-- BST Metrics & Node Operations Bar (search, insert, delete) -->
+          <div class="ops-metrics-bar">
+            <div class="tree-mini-metrics">
+              <div class="mini-stat">
+                <span class="mini-stat-k">Node BST</span>
+                <strong class="mini-stat-v mono" id="metric-node-count">0</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-k">Total Record</span>
+                <strong class="mini-stat-v mono" id="metric-record-count">0</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-k">Tinggi Pohon</span>
+                <strong class="mini-stat-v mono" id="metric-tree-height">0</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-k">Min ISPU</span>
+                <strong class="mini-stat-v mono" id="metric-min-key">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-k">Max ISPU</span>
+                <strong class="mini-stat-v mono" id="metric-max-key">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-k">Root</span>
+                <strong class="mini-stat-v mono" id="metric-root-key">—</strong>
+              </div>
+            </div>
+
+            <div class="tree-node-ops">
+              <form id="form-bst-search" class="inline-op-form" novalidate>
+                <input type="number" id="op-search-input" class="input-text input-sm input-num" placeholder="Nilai ISPU" aria-label="Cari nilai ISPU">
+                <button type="submit" class="btn btn-secondary btn-sm">Cari</button>
+              </form>
+              <form id="form-bst-delete" class="inline-op-form" novalidate>
+                <input type="number" id="op-delete-input" class="input-text input-sm input-num" placeholder="Hapus Key" aria-label="Hapus key ISPU">
+                <button type="submit" class="btn btn-secondary btn-sm">Hapus</button>
+              </form>
+              <button type="button" id="btn-toggle-manual-insert" class="btn btn-ghost btn-sm">+ Uji Insert</button>
+            </div>
+          </div>
+
+          <!-- Collapsible Manual Insert Test Form -->
+          <div id="manual-insert-drawer" class="manual-insert-drawer" hidden>
+            <form id="form-manual-insert" class="manual-insert-grid" novalidate>
+              <div class="manual-insert-info">
+                <strong>Uji Operasi <code class="inline-code">insert()</code>:</strong> Tambahkan satu data uji ke struktur BST saat ini. Untuk kembali ke murni dataset unggahan, klik <em>Build BST</em>.
+              </div>
+              <input type="text" id="manual-loc" class="input-text input-sm" placeholder="Nama Lokasi *" required>
+              <input type="text" id="manual-prov" class="input-text input-sm" placeholder="Provinsi *" required>
+              <input type="number" id="manual-ispu" class="input-text input-sm" placeholder="Nilai ISPU *" min="0" step="any" required>
+              <input type="text" id="manual-cat" class="input-text input-sm" placeholder="Kategori (opsional)">
+              <div class="manual-insert-btns">
+                <button type="submit" class="btn btn-primary btn-sm">Insert Node</button>
+                <button type="button" id="btn-close-manual-insert" class="btn btn-ghost btn-sm">Tutup</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Split Tree Canvas + Node Inspector -->
+          <div class="visualizer-stage">
+            <!-- SVG Tree Viewport -->
+            <div class="canvas-panel" id="bst-canvas-container">
+              <div class="canvas-overlay-top">
+                <div class="canvas-legend">
+                  <span class="legend-item"><span class="legend-dot dot-root"></span>Root</span>
+                  <span class="legend-item"><span class="legend-dot dot-node"></span>Node</span>
+                  <span class="legend-item"><span class="legend-dot dot-dup"></span>Duplikat (&times;n)</span>
+                  <span class="legend-item"><span class="legend-dot dot-compare"></span>Dibandingkan</span>
+                  <span class="legend-item"><span class="legend-dot dot-active"></span>Posisi Akhir / Aktif</span>
+                </div>
+                <div class="canvas-zoom-controls">
+                  <button type="button" id="btn-zoom-out" class="zoom-btn" title="Perkecil" aria-label="Perkecil">&minus;</button>
+                  <span id="zoom-level-label" class="zoom-readout mono">100%</span>
+                  <button type="button" id="btn-zoom-in" class="zoom-btn" title="Perbesar" aria-label="Perbesar">+</button>
+                  <button type="button" id="btn-zoom-fit" class="zoom-btn zoom-btn-text" title="Sesuaikan seluruh pohon ke layar">Fit</button>
+                  <button type="button" id="btn-zoom-reset" class="zoom-btn zoom-btn-text" title="Reset skala 100%">1:1</button>
+                </div>
+              </div>
+
+              <div id="canvas-empty-prompt" class="canvas-empty-prompt">
+                <p class="canvas-empty-title">Struktur BST Masih Kosong</p>
+                <p class="canvas-empty-sub">Klik <strong>Build BST</strong> untuk membentuk pohon sekaligus, atau gunakan <strong>Step by Step</strong> / <strong>Play</strong> untuk mengamati proses perbandingan dari Root.</p>
+              </div>
+
+              <div id="bst-viewport" class="bst-viewport" tabindex="0" aria-label="Kanvas visualisasi Binary Search Tree">
+                <svg id="bst-svg" xmlns="http://www.w3.org/2000/svg">
+                  <g id="bst-transform-group">
+                    <g id="bst-edges-layer"></g>
+                    <g id="bst-nodes-layer"></g>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="canvas-overlay-bottom">
+                <span>Geser kanvas (drag) atau scroll untuk navigasi &middot; Klik node untuk melihat daftar <code class="inline-code">records</code></span>
+              </div>
+            </div>
+
+            <!-- Node Details & Duplicate Records Inspector -->
+            <aside class="inspector-panel" id="node-inspector" aria-label="Detail Node BST">
+              <div class="inspector-header">
+                <h2 class="panel-title">Detail Node</h2>
+                <span class="subtle-tag" id="inspector-role-badge">Pilih Node</span>
+              </div>
+              <div id="inspector-empty" class="inspector-empty">
+                Klik salah satu node pada pohon atau jalankan operasi <em>Step / Play / Cari</em> untuk memeriksa kunci ISPU, relasi child kiri-kanan, dan daftar lokasi di dalam <code class="inline-code">node.records</code>.
+              </div>
+              <div id="inspector-content" class="inspector-content" hidden>
+                <div class="inspector-key-card">
+                  <div class="inspector-key-main">
+                    <span class="inspector-key-label">Key (Nilai ISPU)</span>
+                    <span class="inspector-key-value mono" id="insp-key">—</span>
+                  </div>
+                  <div class="inspector-key-count">
+                    <span class="inspector-key-label">Jumlah Record</span>
+                    <span class="inspector-count-pill mono" id="insp-record-count">0</span>
+                  </div>
+                </div>
+
+                <dl class="inspector-relations">
+                  <div class="rel-row">
+                    <dt>Parent Node</dt>
+                    <dd class="mono" id="insp-parent">—</dd>
+                  </div>
+                  <div class="rel-row">
+                    <dt>Left Child (&lt; Key)</dt>
+                    <dd class="mono" id="insp-left">null</dd>
+                  </div>
+                  <div class="rel-row">
+                    <dt>Right Child (&gt; Key)</dt>
+                    <dd class="mono" id="insp-right">null</dd>
+                  </div>
+                  <div class="rel-row">
+                    <dt>Kedalaman Level</dt>
+                    <dd class="mono" id="insp-depth">0</dd>
+                  </div>
+                </dl>
+
+                <div class="inspector-records-header">
+                  <span>Isi Array <code class="inline-code">records</code></span>
+                </div>
+                <ul class="inspector-records-list" id="insp-records-list"></ul>
+
+                <div class="inspector-footer-actions">
+                  <button type="button" id="btn-insp-delete-node" class="btn btn-danger-outline btn-sm btn-full">
+                    Hapus Node Ini dari BST
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 3: INORDER RESULTS
+           ================================================================ -->
+      <section id="page-inorder" class="page-view" aria-labelledby="heading-inorder" hidden>
+        <header class="page-header">
+          <div class="page-header-text">
+            <div class="eyebrow">Langkah 3 &middot; Output Pengurutan</div>
+            <h1 id="heading-inorder" class="page-title">Inorder Traversal Results</h1>
+            <p class="page-desc">
+              Hasil pengurutan data ISPU secara <em>ascending</em> menggunakan penelusuran <strong>Left &rarr; Root &rarr; Right</strong> pada Binary Search Tree. Seluruh record dan nilai duplikat dipertahankan utuh.
+            </p>
+          </div>
+          <div class="page-header-actions" id="inorder-header-actions" hidden>
+            <button type="button" id="btn-run-inorder" class="btn btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Jalankan Ulang Inorder
+            </button>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Export CSV
+            </button>
+            <button type="button" id="btn-export-xlsx" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Export Excel (.xlsx)
+            </button>
+          </div>
+        </header>
+
+        <!-- Guard State if dataset or BST not ready -->
+        <div id="inorder-guard-state" class="guard-box">
+          <div class="guard-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="10" y1="6" x2="21" y2="6"></line>
+              <line x1="10" y1="12" x2="21" y2="12"></line>
+              <line x1="10" y1="18" x2="21" y2="18"></line>
+              <polyline points="3 6 4 7 6 5"></polyline>
+              <polyline points="3 12 4 13 6 11"></polyline>
+              <polyline points="3 18 4 19 6 17"></polyline>
+            </svg>
+          </div>
+          <h2 class="guard-title" id="inorder-guard-title">BST Belum Dibentuk</h2>
+          <p class="guard-desc" id="inorder-guard-desc">
+            Unggah dataset minimal 15 record valid dan bentuk struktur Binary Search Tree terlebih dahulu untuk menghasilkan urutan Inorder Traversal.
+          </p>
+          <div class="guard-actions">
+            <button type="button" id="btn-inorder-guard-primary" class="btn btn-primary">Buka Halaman Dataset</button>
+            <button type="button" id="btn-inorder-guard-secondary" class="btn btn-secondary" hidden>Buka BST Visualizer</button>
+          </div>
+        </div>
+
+        <!-- Active Inorder Workspace -->
+        <div id="inorder-workspace" class="inorder-workspace" hidden>
+          <!-- Sorting Summary Strip -->
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <span class="metric-label">Total Data Terurut</span>
+              <span class="metric-value mono" id="inorder-total-records">0</span>
+              <span class="metric-sub text-success" id="inorder-integrity-note">100% record terjaga</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Nilai ISPU Terkecil</span>
+              <span class="metric-value mono" id="inorder-min-ispu">—</span>
+              <span class="metric-sub" id="inorder-min-loc">—</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Nilai ISPU Terbesar</span>
+              <span class="metric-value mono" id="inorder-max-ispu">—</span>
+              <span class="metric-sub" id="inorder-max-loc">—</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Jumlah Node BST</span>
+              <span class="metric-value mono" id="inorder-node-count">0</span>
+              <span class="metric-sub" id="inorder-dup-summary">0 nilai duplikat</span>
+            </div>
+            <div class="metric-cell metric-cell-wide">
+              <span class="metric-label">Integritas Algoritma</span>
+              <div class="metric-badge-wrap">
+                <span class="status-pill pill-valid">Inorder: Left &rarr; Root &rarr; Right</span>
+              </div>
+              <span class="metric-sub">Murni struktur pohon BST &middot; Tanpa Array.sort()</span>
+            </div>
+          </div>
+
+          <!-- Traversal Sequence Box -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <div class="panel-header-left">
+                <h2 class="panel-title">Urutan Kunjungan Node (Traversal Sequence)</h2>
+                <span class="subtle-tag" id="sequence-count-label">0 node</span>
+              </div>
+              <div class="panel-header-right">
+                <button type="button" id="btn-clear-seq-filter" class="btn btn-ghost btn-sm" hidden>Reset Filter Node</button>
+                <button type="button" id="btn-toggle-seq-expand" class="btn btn-ghost btn-sm" hidden>Tampilkan Semua</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <p class="panel-helper">
+                Urutan simpul BST yang dikunjungi selama penelusuran <strong>Left &rarr; Root &rarr; Right</strong>. Klik simpul tertentu untuk menyorot rekaman lokasinya pada tabel hasil pengurutan di bawah.
+              </p>
+              <div id="traversal-sequence-list" class="sequence-flow" role="list"></div>
+            </div>
+          </div>
+
+          <!-- Sorted Dataset Table -->
+          <div class="panel-box">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h2 class="panel-title">Tabel Dataset Terurut (Ascending)</h2>
+                <span class="subtle-tag" id="inorder-filter-indicator">Urutan Terkecil &rarr; Terbesar</span>
+              </div>
+              <div class="table-toolbar-right">
+                <div class="search-input-wrap">
+                  <input type="search" id="inorder-search" class="input-text input-sm" placeholder="Filter tampilan lokasi / provinsi...">
+                </div>
+                <div class="page-size-wrap">
+                  <label for="inorder-page-size" class="form-label-inline">Baris:</label>
+                  <select id="inorder-page-size" class="input-select input-select-sm">
+                    <option value="15">15</option>
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="all">Semua</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-scroll-container">
+              <table class="data-table" id="inorder-results-table">
+                <thead id="inorder-results-thead"></thead>
+                <tbody id="inorder-results-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar" id="inorder-pagination"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 4: ABOUT PROJECT
+           ================================================================ -->
+      <section id="page-about" class="page-view" aria-labelledby="heading-about" hidden>
+        <header class="page-header">
+          <div class="page-header-text">
+            <div class="eyebrow">Informasi Akademik &amp; Dokumentasi</div>
+            <h1 id="heading-about" class="page-title">About Project</h1>
+            <p class="page-desc">
+              Identitas akademik tugas mata kuliah Struktur Diskrit 2, penjelasan konsep Binary Search Tree, dan dokumentasi asal sumber dataset yang digunakan.
+            </p>
+          </div>
+        </header>
+
+        <div class="about-layout">
+          <!-- Academic Identity Block -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <h2 class="panel-title">Identitas Akademik</h2>
+              <span class="subtle-tag">Tahun 2026</span>
+            </div>
+            <div class="panel-body">
+              <div class="academic-banner-title">
+                Penerapan Binary Search Tree untuk Pengurutan Data Indeks Standar Pencemar Udara (ISPU) di Indonesia
+              </div>
+              <dl class="academic-meta-grid">
+                <div class="meta-item">
+                  <dt>Nama Aplikasi</dt>
+                  <dd>ISPU Tree</dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Mata Kuliah</dt>
+                  <dd>Struktur Diskrit 2</dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Program Studi</dt>
+                  <dd>Teknik Informatika</dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Fakultas</dt>
+                  <dd>Ilmu Komputer</dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Universitas</dt>
+                  <dd>Universitas Sriwijaya</dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Tahun Akademik</dt>
+                  <dd>2026</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Active Dataset Source Info Mirror -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <div class="panel-header-left">
+                <h2 class="panel-title">Sumber Dataset yang Digunakan</h2>
+                <span class="panel-badge" id="about-source-badge">Belum Diisi</span>
+              </div>
+              <button type="button" id="btn-about-edit-source" class="btn btn-ghost btn-sm">Kelola di Halaman Dataset</button>
+            </div>
+            <div class="panel-body" id="about-source-container">
+              <div id="about-source-empty" class="about-source-empty">
+                Informasi asal dataset belum diisi atau belum ada file yang diunggah. Silakan unggah dataset dan lengkapi bagian <strong>Informasi Asal Dataset</strong> pada halaman <em>Dataset</em> untuk mendokumentasikan sumber data secara akurat.
+              </div>
+              <dl id="about-source-details" class="academic-meta-grid" hidden>
+                <div class="meta-item">
+                  <dt>Nama Sumber Data</dt>
+                  <dd id="about-src-name">—</dd>
+                </div>
+                <div class="meta-item">
+                  <dt>URL / Referensi Sumber</dt>
+                  <dd id="about-src-url">—</dd>
+                </div>
+                <div class="meta-item">
+                  <dt>Tanggal Pengambilan Data</dt>
+                  <dd id="about-src-date">—</dd>
+                </div>
+                <div class="meta-item">
+                  <dt>File Aktif &amp; Jumlah Data</dt>
+                  <dd id="about-src-file">—</dd>
+                </div>
+                <div class="meta-item meta-item-full">
+                  <dt>Keterangan Dataset</dt>
+                  <dd id="about-src-notes">—</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Concept & Algorithm Explanation -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <h2 class="panel-title">Konsep Binary Search Tree &amp; Pengurutan Data ISPU</h2>
+            </div>
+            <div class="panel-body theory-grid">
+              <article class="theory-block">
+                <h3 class="theory-heading">1. Pengertian Binary Search Tree (BST)</h3>
+                <p class="theory-text">
+                  <strong>Binary Search Tree</strong> adalah struktur data pohon biner berakar di mana setiap simpul (<em>node</em>) memiliki kunci numerik (<code class="inline-code">key</code> berupa nilai ISPU), kumpulan data lokasi (<code class="inline-code">records</code>), serta paling banyak dua cabang anak: <code class="inline-code">left</code> dan <code class="inline-code">right</code>.
+                </p>
+              </article>
+
+              <article class="theory-block">
+                <h3 class="theory-heading">2. Aturan Subtree Kiri dan Kanan</h3>
+                <p class="theory-text">
+                  Setiap simpul <em>u</em> memenuhi properti keterurutan BST: seluruh simpul pada <strong>subtree kiri</strong> memiliki nilai <code class="inline-code">key &lt; u.key</code>, sedangkan seluruh simpul pada <strong>subtree kanan</strong> memiliki nilai <code class="inline-code">key &gt; u.key</code>. Jika beberapa lokasi memiliki nilai ISPU yang sama (<code class="inline-code">key === u.key</code>), seluruh rekaman disimpan dalam array <code class="inline-code">u.records</code> tanpa menghilangkan data.
+                </p>
+              </article>
+
+              <article class="theory-block">
+                <h3 class="theory-heading">3. Cara Kerja Insertion</h3>
+                <p class="theory-text">
+                  Dataset dibaca berurutan sesuai posisi baris asli file (tanpa pengurutan awal). Penyisipan dimulai dari <code class="inline-code">root</code>: jika pohon kosong, nilai pertama menjadi <code class="inline-code">root</code>. Untuk data berikutnya, nilai dibandingkan pada simpul saat ini dan bergerak ke kiri (jika lebih kecil) atau ke kanan (jika lebih besar) hingga menemukan posisi cabang kosong (<code class="inline-code">null</code>) atau simpul dengan kunci yang sama.
+                </p>
+              </article>
+
+              <article class="theory-block">
+                <h3 class="theory-heading">4. Inorder Traversal sebagai Metode Pengurutan</h3>
+                <p class="theory-text">
+                  <strong>Inorder Traversal</strong> mengunjungi pohon secara rekursif dengan urutan <strong>Left &rarr; Root &rarr; Right</strong>. Karena seluruh nilai pada subtree kiri selalu lebih kecil daripada simpul induk dan seluruh nilai pada subtree kanan selalu lebih besar, pembacaan simpul menghasilkan seluruh rekaman ISPU secara terurut menaik (<em>ascending</em>) dengan kompleksitas waktu linear terhadap jumlah data tanpa memakai <code class="inline-code">Array.sort()</code>.
+                </p>
+              </article>
+
+              <!-- Clean Visual Diagram of BST Invariant & Inorder -->
+              <div class="theory-diagram-box">
+                <div class="diagram-caption">Ilustrasi Properti BST &amp; Urutan Kunjungan Inorder (Left &rarr; Root &rarr; Right)</div>
+                <svg viewBox="0 0 560 175" class="theory-svg" role="img" aria-label="Diagram aturan Binary Search Tree dan Inorder Traversal">
+                  <!-- Edges -->
+                  <line x1="280" y1="38" x2="170" y2="95" stroke="#CBD5E1" stroke-width="1.8"/>
+                  <line x1="280" y1="38" x2="390" y2="95" stroke="#CBD5E1" stroke-width="1.8"/>
+                  <line x1="170" y1="95" x2="110" y2="145" stroke="#CBD5E1" stroke-width="1.8"/>
+                  <line x1="170" y1="95" x2="230" y2="145" stroke="#CBD5E1" stroke-width="1.8"/>
+
+                  <!-- Edge annotations -->
+                  <text x="212" y="60" fill="#64748B" font-size="11" font-family="Inter, sans-serif">&lt; 75 (Left)</text>
+                  <text x="342" y="60" fill="#64748B" font-size="11" font-family="Inter, sans-serif">&gt; 75 (Right)</text>
+
+                  <!-- Root 75 -->
+                  <circle cx="280" cy="38" r="20" fill="#1D4ED8"/>
+                  <text x="280" y="42" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600" font-family="JetBrains Mono, monospace">75</text>
+
+                  <!-- Left 48 -->
+                  <circle cx="170" cy="95" r="19" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+                  <text x="170" y="99" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="600" font-family="JetBrains Mono, monospace">48</text>
+
+                  <!-- Right 104 (x2) -->
+                  <circle cx="390" cy="95" r="19" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+                  <text x="390" y="99" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="600" font-family="JetBrains Mono, monospace">104</text>
+                  <rect x="402" y="72" width="24" height="15" rx="7.5" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+                  <text x="414" y="83" text-anchor="middle" fill="#1E40AF" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">&times;2</text>
+
+                  <!-- Leaf 32 -->
+                  <circle cx="110" cy="145" r="17" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+                  <text x="110" y="149" text-anchor="middle" fill="#0F172A" font-size="11.5" font-weight="500" font-family="JetBrains Mono, monospace">32</text>
+
+                  <!-- Leaf 61 -->
+                  <circle cx="230" cy="145" r="17" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+                  <text x="230" y="149" text-anchor="middle" fill="#0F172A" font-size="11.5" font-weight="500" font-family="JetBrains Mono, monospace">61</text>
+
+                  <!-- Result annotation -->
+                  <text x="390" y="148" text-anchor="middle" fill="#475569" font-size="11" font-family="JetBrains Mono, monospace">Inorder: 32 &rarr; 48 &rarr; 61 &rarr; 75 &rarr; 104 (&times;2)</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Modular Vanilla JavaScript (strictly separated algorithm & UI) -->
+  <script defer src="js/bst.js"></script>
+  <script defer src="js/dataset.js"></script>
+  <script defer src="js/visualizer.js"></script>
+  <script defer src="js/traversal.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
