@@ -1,87 +1,145 @@
-# ISPU Tree
+<div align="center">
+
+# ISPU Tree — BST Studio
 
 **Penerapan Binary Search Tree untuk Pengurutan Data Indeks Standar Pencemar Udara (ISPU) di Indonesia**
 
-Aplikasi web interaktif untuk mendemonstrasikan pembentukan struktur data **Binary Search Tree (BST)** dari dataset yang belum terurut serta pengurutan data secara *ascending* menggunakan **Inorder Traversal (`Left → Root → Right`)**.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-bst--studio.vercel.app-1D4ED8?style=for-the-badge&logo=vercel&logoColor=white)](https://bst-studio.vercel.app/)
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#teknologi-yang-digunakan)
+[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#teknologi-yang-digunakan)
+[![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#teknologi-yang-digunakan)
+
+[**Buka Aplikasi Live &rarr;**](https://bst-studio.vercel.app/) &nbsp;&middot;&nbsp; [Fitur Utama](#fitur-utama) &nbsp;&middot;&nbsp; [Arsitektur Algoritma](#arsitektur-algoritma--kompleksitas) &nbsp;&middot;&nbsp; [Cara Menjalankan](#cara-menjalankan-secara-lokal)
+
+</div>
 
 ---
 
-## Informasi Akademik
+## Ringkasan Proyek
 
-- **Judul**: Penerapan Binary Search Tree untuk Pengurutan Data Indeks Standar Pencemar Udara (ISPU) di Indonesia
-- **Nama Aplikasi**: ISPU Tree
-- **Mata Kuliah**: Struktur Diskrit 2
-- **Program Studi**: Teknik Informatika
-- **Fakultas**: Ilmu Komputer
-- **Universitas**: Universitas Sriwijaya
-- **Tahun**: 2026
+**ISPU Tree** adalah aplikasi web interaktif berbasis **Vanilla JavaScript** yang dirancang untuk mendemonstrasikan bagaimana struktur data **Binary Search Tree (BST)** dibangun dari dataset Indeks Standar Pencemar Udara (ISPU) yang belum terurut, lalu diurutkan secara *ascending* menggunakan **Inorder Traversal (`Left → Root → Right`)** tanpa menggunakan `Array.prototype.sort()`.
+
+Aplikasi ini memisahkan implementasi murni algoritma BST (`js/bst.js`) dari lapisan antarmuka dan visualisasi (`js/visualizer.js`), sehingga alur perbandingan nilai dari `Root` hingga pengurutan akhir dapat diamati secara transparan.
+
+---
+
+## Live Deployment
+
+Aplikasi versi produksi dapat langsung diakses melalui browser tanpa instalasi:
+
+> **URL:** **https://bst-studio.vercel.app/**
+
+---
+
+## Fitur Utama
+
+### 1. Manajemen & Validasi Dataset (`.csv` & `.xlsx`)
+- **Unggah Mandiri**: Mendukung unggah file **CSV (`.csv`)** dan **Excel (`.xlsx`)** via klik maupun *drag-and-drop*, tanpa data *hardcoded*.
+- **Zero-Dependency Excel Engine**: Membaca dan menghasilkan file OOXML Excel (`.xlsx`) secara langsung di browser menggunakan `DecompressionStream` dan `DOMParser`.
+- **Preservasi Urutan Asli**: Baris data dipertahankan 100% sesuai urutan file sebelum dimasukkan ke BST.
+- **Validasi & Mapping Kolom**: Validasi minimal **15 record valid**, deteksi kolom otomatis, serta pemetaan kolom manual (*Nama Lokasi*, *Provinsi*, *Nilai ISPU*, *Kategori*, *Tanggal*, dan kolom tambahan lainnya).
+- **Dokumentasi Asal Data**: Formulir sumber dataset (nama sumber, URL/referensi, tanggal pengambilan, dan keterangan) yang tersinkronisasi ke halaman *About Project*.
+
+### 2. Visualisasi BST Dinamis & Animasi
+- **Tata Letak SVG Non-Overlap**: Algoritma penempatan koordinat *bottom-up* & *top-down* menjaga seluruh node tetap rapi dan tidak saling bertumpuk untuk 15 hingga 200+ data.
+- **Kontrol Pembentukan**: Mendukung mode **Build BST** (instan), **Step by Step** (perbandingan demi perbandingan dari Root), **Play / Pause** (dengan kecepatan *Lambat* hingga *Turbo*), dan **Reset**.
+- **Penanganan Nilai Duplikat**: Nilai ISPU yang sama disimpan ke dalam satu simpul dengan array `node.records` (ditandai lencana `×n`) agar tidak ada lokasi yang hilang.
+- **Operasi Interaktif & Inspector**: Mendukung operasi `search()`, `delete()` (3 kasus standar BST), uji `insert()` manual, pan/zoom/fit kanvas, serta inspeksi detail relasi `parent`, `left`, `right`, dan isi `records`.
+
+### 3. Hasil Inorder Traversal & Ekspor
+- **Pengurutan Murni BST**: Menghasilkan tabel data terurut dari nilai ISPU terkecil ke terbesar menggunakan `Left → Root → Right`.
+- **Traversal Sequence**: Menampilkan urutan simpul yang dikunjungi selama penelusuran dan dapat diklik untuk memfilter baris terkait pada tabel.
+- **Ekspor Penuh**: Mengunduh **seluruh** hasil pengurutan Inorder Traversal (bukan hanya halaman aktif) ke format **CSV (`.csv`)** dan **Excel (`.xlsx`)**.
+
+---
+
+## Arsitektur Algoritma & Kompleksitas
+
+Setiap simpul pada `js/bst.js` direpresentasikan oleh `BSTNode`:
+```text
+BSTNode {
+  key     : Number         // Nilai numerik ISPU
+  records : Array<Object>  // Seluruh record lokasi dengan nilai ISPU yang sama
+  left    : BSTNode | null // Subtree kiri  (key < node.key)
+  right   : BSTNode | null // Subtree kanan (key > node.key)
+}
+```
+
+| Operasi | Metode di `js/bst.js` | Rata-rata (*Balanced*) | Terburuk (*Skewed*) | Keterangan |
+| :--- | :--- | :---: | :---: | :--- |
+| **Insert** | `insert(key, record)` | $O(\log n)$ | $O(n)$ | Nilai sama digabung ke `node.records` |
+| **Search** | `search(key)` / `searchWithTrace(key)` | $O(\log n)$ | $O(n)$ | Mengembalikan node & jalur perbandingan |
+| **Delete** | `delete(key)` | $O(\log n)$ | $O(n)$ | Menangani *leaf*, 1 anak, & 2 anak (*Inorder Successor*) |
+| **Inorder** | `inorderTraversalDetailed()` | $O(N)$ | $O(N)$ | Mengunjungi `Left → Root → Right` atas seluruh $N$ record |
+| **Min / Max** | `getMin()` / `getMax()` | $O(\log n)$ | $O(n)$ | Menelusuri cabang paling kiri / paling kanan |
+| **Height / Count** | `getHeight()` / `countNodes()` | $O(n)$ | $O(n)$ | Menghitung kedalaman level & jumlah simpul unik |
 
 ---
 
 ## Teknologi yang Digunakan
 
-- **HTML5** — Struktur semantik antarmuka aplikasi empat halaman.
-- **CSS3** — Sistem desain minimalis modern dengan tipografi tabular dan tata letak responsif tanpa framework CSS.
-- **Vanilla JavaScript (ES6+)** — Implementasi murni struktur data Binary Search Tree, pembaca/penulis berkas CSV dan OOXML Excel (`.xlsx`), tata letak pohon SVG dinamis, serta penelusuran Inorder Traversal tanpa ketergantungan framework frontend.
+- **HTML5** — Struktur semantik antarmuka 4 halaman (*Dataset*, *BST Visualizer*, *Inorder Results*, *About Project*).
+- **CSS3** — Sistem desain minimalis modern dengan tipografi tabular dan tata letak responsif tanpa framework eksternal.
+- **Vanilla JavaScript (ES6+)** — Implementasi murni BST, parser/generator CSV & `.xlsx`, renderer SVG dinamis, dan kontrol paginasi/ekspor.
+- **Python (`main.py`)** — Implementasi referensi struktur `Node`, `insert`, dan `inorder` dalam bahasa Python.
 
 ---
 
 ## Struktur Proyek
 
 ```text
-ISPU-TREE/
-├── index.html          # Halaman utama aplikasi (Dataset, BST Visualizer, Inorder Results, About Project)
+BST-STUDIO/
+├── index.html          # Entry point aplikasi web (4 halaman utama)
 ├── css/
-│   └── style.css       # Desain antarmuka minimalis dan styling komponen SVG BST
+│   └── style.css       # Desain antarmuka minimalis & styling SVG BST
 ├── js/
-│   ├── bst.js          # Implementasi murni algoritma Binary Search Tree (terpisah dari DOM)
-│   ├── dataset.js      # Parser CSV & Excel (.xlsx), validasi data, mapping kolom, & asal data
-│   ├── visualizer.js   # Visualisasi pohon SVG dinamis, zoom/pan, inspector node, & animasi insertion
-│   ├── traversal.js    # Eksekusi Inorder Traversal, ringkasan hasil, urutan node, & ekspor CSV/XLSX
-│   └── main.js         # Koordinasi halaman, navigasi sidebar, & sinkronisasi status alur kerja
+│   ├── bst.js          # Implementasi murni Binary Search Tree (terpisah dari DOM)
+│   ├── dataset.js      # Parser & writer CSV/XLSX, validasi data, mapping kolom
+│   ├── visualizer.js   # Tata letak SVG anti-overlap, animasi insertion, & inspector
+│   ├── traversal.js    # Eksekusi Inorder Traversal, urutan node, & ekspor CSV/XLSX
+│   └── main.js         # Koordinasi navigasi, workflow tracker, & halaman About
 ├── assets/
 │   └── favicon.svg     # Ikon aplikasi ISPU Tree
-└── README.md           # Dokumentasi dan panduan penggunaan aplikasi
+├── main.py             # Implementasi referensi BST sederhana dalam Python
+└── README.md           # Dokumentasi proyek
 ```
 
 ---
 
-## Cara Menjalankan Aplikasi
+## Cara Menjalankan Secara Lokal
 
-Aplikasi dirancang agar dapat langsung dijalankan melalui browser modern (Google Chrome, Microsoft Edge, Mozilla Firefox, atau Safari) tanpa proses *build* maupun instalasi paket tambahan:
+### Opsi 1: Akses Langsung (Online)
+Buka versi *deployed* di **[https://bst-studio.vercel.app/](https://bst-studio.vercel.app/)**.
 
-### Cara 1: Buka Langsung di Browser
-1. Buka folder proyek di File Explorer.
-2. Klik dua kali pada berkas **`index.html`** untuk membukanya langsung di browser.
+### Opsi 2: Buka Langsung di Browser
+1. Unduh atau *clone* repositori ini:
+   ```bash
+   git clone https://github.com/feliix-bert/BST-STUDIO.git
+   ```
+2. Buka folder proyek dan klik dua kali berkas **`index.html`**.
 
-### Cara 2: Menggunakan Local Web Server (Opsional)
-Jika ingin menjalankan melalui server lokal (misalnya ekstensi *Live Server* di VS Code atau Python):
+### Opsi 3: Melalui Local Web Server
 ```bash
 python -m http.server 8080
 ```
-Kemudian buka `http://localhost:8080` pada browser.
+Lalu akses `http://localhost:8080` melalui browser.
 
 ---
 
-## Panduan Penggunaan Alur Kerja BST
+## Panduan Singkat Penggunaan
 
-1. **Halaman Dataset**
-   - Unggah berkas dataset berformat **`.csv`** atau **`.xlsx`** melalui klik tombol atau *drag and drop*.
-   - Dataset wajib memiliki minimal **15 record valid** dengan kolom **Nama Lokasi**, **Provinsi**, dan **Nilai ISPU** (numerik $\ge 0$). Kolom tambahan seperti *Kategori*, *Tanggal*, *Waktu*, atau *Parameter Pencemar* akan otomatis dipertahankan.
-   - Jika nama kolom pada berkas berbeda, buka panel **Identifikasi & Mapping Kolom** untuk memetakan kolom secara manual.
-   - Lengkapi formulir **Informasi Asal Dataset** (nama sumber, URL/referensi, tanggal pengambilan, dan keterangan dataset).
-   - Tinjau tabel preview yang menampilkan data sesuai **urutan baris asli berkas** tanpa pengurutan awal.
+1. **Dataset** — Unggah file `.csv` atau `.xlsx` (minimal 15 record valid belum terurut), periksa *Mapping Kolom*, lalu isi *Informasi Asal Dataset*.
+2. **BST Visualizer** — Klik **Build BST** untuk membentuk pohon sekaligus, atau gunakan **Step by Step** / **Play** untuk mengamati proses insertion dari Root.
+3. **Inorder Results** — Tinjau tabel data terurut *ascending*, urutan kunjungan node, lalu unduh hasilnya melalui **Export CSV** atau **Export Excel (.xlsx)**.
+4. **About Project** — Lihat identitas akademik, ringkasan konsep BST, dan dokumentasi asal dataset aktif.
 
-2. **Halaman BST Visualizer**
-   - Gunakan **Build BST** untuk membentuk seluruh pohon sekaligus sesuai urutan asli dataset.
-   - Gunakan **Step by Step** atau **Play** (dengan pilihan kecepatan *Lambat*, *Normal*, *Cepat*, hingga *Turbo* untuk 100–200 data) untuk mengamati perbandingan nilai dari `Root` ke cabang kiri (`<`) atau kanan (`>`).
-   - Klik simpul mana pun pada kanvas untuk memeriksa relasi `parent`, `left`, `right`, serta daftar lokasi di dalam array `node.records` apabila terdapat nilai ISPU duplikat (`×n`).
-   - Tersedia pula fitur uji operasi **`search()`**, **`delete()`**, dan **`insert()`** langsung pada pohon.
+---
 
-3. **Halaman Inorder Results**
-   - Menampilkan hasil penelusuran **Inorder Traversal (`Left → Root → Right`)** yang menghasilkan tabel data terurut dari nilai ISPU terkecil hingga terbesar tanpa `Array.sort()`.
-   - Tinjau **Urutan Kunjungan Node (Traversal Sequence)** untuk melihat hubungan langsung antara simpul BST dan baris data terurut.
-   - Unduh seluruh data hasil pengurutan menggunakan tombol **Export CSV** atau **Export Excel (.xlsx)**.
+## Identitas Akademik
 
-4. **Halaman About Project**
-   - Memuat identitas akademik mata kuliah Struktur Diskrit 2 Universitas Sriwijaya, ringkasan konsep teoritis BST & Inorder Traversal, serta dokumentasi sumber dataset aktif.
+- **Judul**: Penerapan Binary Search Tree untuk Pengurutan Data Indeks Standar Pencemar Udara (ISPU) di Indonesia
+- **Mata Kuliah**: Struktur Diskrit 2
+- **Program Studi**: Teknik Informatika
+- **Fakultas**: Ilmu Komputer
+- **Universitas**: Universitas Sriwijaya
+- **Tahun**: 2026
